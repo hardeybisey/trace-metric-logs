@@ -1,0 +1,38 @@
+name: dbt
+services:
+  dbt:
+    build: .
+    container_name: dbt
+    ports:
+      - "8081:8080"
+    environment:
+      DBT_PROFILES_DIR: /usr/app/retail_analytics
+      DBT_PROJECT_DIR: /usr/app/retail_analytics
+      PG_USER: ${PG_USER}
+      PG_PASSWORD: ${PG_PASSWORD}
+      PG_HOST: postgres-db
+      OPENLINEAGE_URL: http://marquez-api:${API_PORT} # openlineage url
+      OPENLINEAGE_NAMESPACE: dbt
+      OPENLINEAGE_DBT_JOB_NAME: dbt-job
+    stdin_open: true
+    tty: true
+    # command: "dbt-ol seed --project-dir /usr/app/retail_analytics --profiles-dir /usr/app/retail_analytics"
+    volumes:
+      - ${HOME}/Desktop/workspace/projects/retail-analytics-with-dbt/retail_analytics:/usr/app/retail_analytics
+    depends_on:
+      - postgres-db
+
+  postgres-db:
+    image: postgres:15
+    container_name: postgres-db
+    environment:
+      POSTGRES_USER: ${PG_USER}
+      POSTGRES_PASSWORD: ${PG_PASSWORD}
+      POSTGRES_DB: retail_analytics
+    # ports:
+    #   - "35432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
